@@ -14,6 +14,7 @@ from mlflow.entities import SpanType
 from openai import OpenAI
 from openai.types.chat import ChatCompletion
 
+from model_risk_agent.auth import get_gateway_token
 from model_risk_agent.config import ProjectConfig
 from model_risk_agent.mcp import ToolInfo
 from model_risk_agent.memory import LakebaseMemory
@@ -53,7 +54,7 @@ class ModelRiskAgent:
         self._tools_dict = {tool.name: tool for tool in tools}
         self.workspace = workspace
         self._client = OpenAI(
-            api_key=self.workspace.tokens.create(lifetime_seconds=1200).token_value,
+            api_key=get_gateway_token(self.workspace),
             base_url=f"{self.workspace.config.host.rstrip('/')}/ai-gateway/mlflow/v1",
         )
         logger.info(

@@ -11,6 +11,7 @@ from databricks.sdk import WorkspaceClient
 from loguru import logger
 from openai import OpenAI
 
+from model_risk_agent.auth import get_gateway_token
 from model_risk_agent.config import ProjectConfig
 
 
@@ -119,7 +120,7 @@ class LakebasePgVectorManager:
         """Generate a query embedding with the same model used for documents."""
         workspace = self.workspace or WorkspaceClient()
         client = OpenAI(
-            api_key=workspace.tokens.create(lifetime_seconds=1200).token_value,
+            api_key=get_gateway_token(workspace),
             base_url=f"{workspace.config.host.rstrip('/')}/ai-gateway/mlflow/v1",
         )
         response = client.embeddings.create(model=self.embedding_model, input=query)

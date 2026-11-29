@@ -11,6 +11,26 @@ artifacts:
     build: uv build
     path: .
 
+# Values referenced by resources/mra_agent_app.yml (${var.*}).
+variables:
+  usage_policy_id:
+    description: usage policy id for serverless jobs and Apps (see project_config.yml)
+    default: af9e2850-ed3a-3d2d-9cd0-fe618692bb3f
+  agent_service_principal_id:
+    description: Deploy/runtime SPN applicationId granted CAN_USE on the App (per target)
+    # sp-deploy-lennon-jcruz-dev
+    default: 295a3837-1e58-42cd-ada1-021d8721652c
+  # Keep in sync with project_config.yml per environment (App volume resource).
+  catalog:
+    description: Unity Catalog catalog for this target
+    default: llmops_dev
+  schema:
+    description: Unity Catalog schema for this target
+    default: lennon_jcruz
+  model_doc_volume:
+    description: UC volume for per-run model documentation
+    default: mra_model_docs
+
 include:
   - resources/*.yml
 
@@ -27,15 +47,24 @@ targets:
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
+    # defaults: catalog/schema/volume + sp-deploy-lennon-jcruz-dev
 
   # Acceptance: deployed on every merge to main.
   acc:
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
+    variables:
+      # sp-deploy-lennon-jcruz-acc
+      agent_service_principal_id: 8f250220-48d9-48f9-9b4b-d8a39c3a496b
+      catalog: llmops_acc
 
   # Production: deployed after acceptance, once you approve it.
   prd:
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
+    variables:
+      # sp-deploy-lennon-jcruz-prd
+      agent_service_principal_id: 5e37637a-17e7-4d49-b5c7-2d7287655e1b
+      catalog: llmops_prd

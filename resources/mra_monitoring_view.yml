@@ -1,0 +1,27 @@
+# Job that creates/refreshes the live monitoring view (notebook 6.2).
+# on_bundle_deploy keeps the view definition in sync after each deploy.
+resources:
+  job_runs:
+    initialize-mra-monitoring-view:
+      job_id: ${resources.jobs.mra-monitoring-view.id}
+      lifecycle:
+        triggers:
+          - on_bundle_deploy: true
+  jobs:
+    mra-monitoring-view:
+      name: job-mra-monitoring-view-lennon-jcruz-${bundle.target}
+      budget_policy_id: ${var.usage_policy_id}
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: create_view
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/6.2_create_monitoring_view.py
+            base_parameters:
+              env: ${bundle.target}

@@ -14,6 +14,11 @@ resources:
       description: Model Risk Analyst agent with Lakebase retrieval and MLflow tracing
       source_code_path: ../
       usage_policy_id: ${var.usage_policy_id}
+      telemetry_export_destinations:
+        - unity_catalog:
+            logs_table: ${var.catalog}.${var.schema}.app_otel_logs
+            metrics_table: ${var.catalog}.${var.schema}.app_otel_metrics
+            traces_table: ${var.catalog}.${var.schema}.app_otel_spans
       permissions:
         - service_principal_name: ${var.agent_service_principal_id}
           level: CAN_USE

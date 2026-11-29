@@ -33,6 +33,9 @@ variables:
   git_sha:
     description: Commit SHA passed by CD (`deploy-environment.yml`); local default for laptop deploys
     default: local
+  warehouse_id:
+    description: SQL warehouse for dashboards and UC traces (warehouse_id in project_config.yml)
+    default: d1353df6c9a61c55
 
 include:
   - resources/*.yml

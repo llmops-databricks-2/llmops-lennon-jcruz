@@ -1,0 +1,24 @@
+# Job wrapper for notebooks/6.0_propagate_traces.py — generates App traces for monitoring.
+resources:
+  jobs:
+    mra-propagate-traces:
+      name: job-mra-propagate-traces-lennon-jcruz-${bundle.target}
+      budget_policy_id: ${var.usage_policy_id}
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+              - "openai>=1.0,<3"
+      tasks:
+        - task_key: propagate_traces
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/6.0_propagate_traces.py
+            base_parameters:
+              env: ${bundle.target}
+              # Round-robin across Give Me Some Credit + Inkling 2 Mini decks.
+              request_count: "4"
+              max_tool_rounds: "3"

@@ -1,8 +1,14 @@
 """Persist per-run model documentation Markdown on a Unity Catalog volume."""
 
+from __future__ import annotations
+
+import os
 import re
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
+
+from databricks.sdk import WorkspaceClient
 
 from model_risk_agent.config import ProjectConfig
 
@@ -31,6 +37,11 @@ class ModelDocStore:
         """Directory that holds all per-run Markdown files."""
         return Path(self.volume_root) / "runs"
 
+    @staticmethod
+    def _use_files_api() -> bool:
+        """Databricks Apps often lack a local /Volumes FUSE mount; use the Files API there."""
+        return bool(os.getenv("DATABRICKS_APP_NAME"))
+
     def artifact_path(self, model_name: str, run_id: str) -> Path:
         """Build ``.../runs/{safe_model}_{run_id}.md``."""
         self._validate_run_id(run_id)
@@ -56,9 +67,13 @@ class ModelDocStore:
         if text.startswith("/Volumes/") or text.startswith("dbfs:"):
             raise ValueError("markdown looks like a path; use persist_from_path(...) instead")
 
-        self.runs_dir.mkdir(parents=True, exist_ok=True)
         md_path = self.artifact_path(model_name, run_id)
-        md_path.write_text(text, encoding="utf-8")
+        if self._use_files_api():
+            workspace = WorkspaceClient()
+            workspace.files.upload(str(md_path), BytesIO(text.encode("utf-8")), overwrite=True)
+        else:
+            self.runs_dir.mkdir(parents=True, exist_ok=True)
+            md_path.write_text(text, encoding="utf-8")
 
         return PersistedModelDoc(
             run_id=run_id,
@@ -70,6 +85,12 @@ class ModelDocStore:
     def read_markdown(self, model_name: str, run_id: str) -> str:
         """Read a previously persisted model doc."""
         path = self.artifact_path(model_name, run_id)
+        if self._use_files_api():
+            workspace = WorkspaceClient()
+            try:
+                return workspace.files.download(str(path)).contents.read().decode("utf-8")
+            except Exception as exc:  # noqa: BLE001 - map SDK miss to FileNotFoundError
+                raise FileNotFoundError(f"No model documentation at {path}") from exc
         if not path.is_file():
             raise FileNotFoundError(f"No model documentation at {path}")
         return path.read_text(encoding="utf-8")

@@ -1,0 +1,30 @@
+# Continuous deployment: after merge to main, promote acc then prd.
+# Each job calls deploy-environment.yml with a target that also selects the
+# GitHub Environment (vars + OIDC + prd required reviewers).
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: databricks-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  acc:
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: acc
+
+  prd:
+    needs: acc
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: prd

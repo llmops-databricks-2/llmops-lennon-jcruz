@@ -25,9 +25,7 @@ def get_gateway_token(workspace: WorkspaceClient) -> str:
     client_secret = os.getenv("DATABRICKS_CLIENT_SECRET")
     if client_id and client_secret:
         host = workspace.config.host.rstrip("/")
-        payload = urllib.parse.urlencode(
-            {"grant_type": "client_credentials", "scope": "all-apis"}
-        ).encode()
+        payload = urllib.parse.urlencode({"grant_type": "client_credentials", "scope": "all-apis"}).encode()
         credentials = f"{client_id}:{client_secret}".encode()
         request = urllib.request.Request(
             f"{host}/oidc/v1/token",

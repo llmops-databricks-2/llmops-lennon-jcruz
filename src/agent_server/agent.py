@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Generator
 from pathlib import Path
-from typing import Any, Generator
 from uuid import uuid4
 
 # Initialize credentials before importing MLflow;
-
 from agent_server.auth import setup_auth
 from model_risk_agent.config import ProjectConfig
 
@@ -30,7 +29,7 @@ mlflow.set_tracking_uri("databricks")
 mlflow.set_experiment(cfg.experiment_path)
 
 
-def _item_text(item: Any) -> str:
+def _item_text(item: object) -> str:
     """Pull plain text from a Responses input item."""
     content = getattr(item, "content", None)
     if content is None and isinstance(item, dict):
@@ -55,7 +54,7 @@ def _request_question(request: ResponsesAgentRequest) -> str:
     return "\n".join(chunk for chunk in chunks if chunk)
 
 
-def _resolve_markdown(custom: dict[str, Any]) -> str:
+def _resolve_markdown(custom: dict[str, object]) -> str:
     """Load model-doc Markdown from custom inputs or a volume path."""
     markdown = custom.get("markdown")
     if isinstance(markdown, str) and markdown.strip():
@@ -93,7 +92,7 @@ def _run_assessment(request: ResponsesAgentRequest) -> str:
     return result.report or ""
 
 
-def _text_output_item(text: str) -> dict[str, Any]:
+def _text_output_item(text: str) -> dict[str, object]:
     """Build a Responses output message item."""
     return {
         "type": "message",

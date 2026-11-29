@@ -19,7 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
     "failure",
     [None, "evaluation", "grants", "invocation", "status", "deployment"],
 )
-def test_release_orders_deployment_and_stops_app(failure, capsys):
+def test_release_orders_deployment_and_stops_app(
+    failure: str | None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Eval → grant → deploy → invoke; always stop unless deploy never started."""
     workspace, client = MagicMock(), MagicMock()
     client.with_options.return_value = client
     workspace.apps.get.return_value.compute_status.state = (
@@ -95,9 +99,7 @@ def test_release_orders_deployment_and_stops_app(failure, capsys):
         assert "HTTP status: 200" in output
         assert "SR 11-7 assessment." in output
 
-    evaluate.assert_called_once_with(
-        cfg, cases_path="../../eval/cases.yaml", max_tool_rounds=3
-    )
+    evaluate.assert_called_once_with(cfg, cases_path="../../eval/cases.yaml", max_tool_rounds=3)
     if failure == "evaluation":
         grant.assert_not_called()
     else:
@@ -115,12 +117,11 @@ def test_release_orders_deployment_and_stops_app(failure, capsys):
     if failure == "deployment":
         workspace.apps.stop_and_wait.assert_not_called()
     else:
-        workspace.apps.stop_and_wait.assert_called_once_with(
-            name="agent-mra-lennon-jcruz-acc"
-        )
+        workspace.apps.stop_and_wait.assert_called_once_with(name="agent-mra-lennon-jcruz-acc")
 
 
-def test_production_waits_for_acceptance_and_target_selects_environment():
+def test_production_waits_for_acceptance_and_target_selects_environment() -> None:
+    """Lock acc→prd CD wiring and the evaluate_deploy_app notebook path."""
     cd = yaml.safe_load((ROOT / ".github/workflows/cd.yml").read_text())
     assert set(cd["jobs"]) == {"acc", "prd"}
     assert cd["jobs"]["prd"]["needs"] == "acc"
@@ -128,17 +129,12 @@ def test_production_waits_for_acceptance_and_target_selects_environment():
         assert cd["jobs"][target]["uses"] == "./.github/workflows/deploy-environment.yml"
         assert cd["jobs"][target]["with"]["target"] == target
 
-    deploy = yaml.safe_load((ROOT / ".github/workflows/deploy-environment.yml").read_text())[
-        "jobs"
-    ]["deploy"]
+    deploy = yaml.safe_load((ROOT / ".github/workflows/deploy-environment.yml").read_text())["jobs"]["deploy"]
     assert deploy["environment"] == "${{ inputs.target }}"
     assert "bundle run evaluate_deploy_app" in deploy["steps"][-1]["run"]
 
-    job = yaml.safe_load((ROOT / "resources/evaluate_deploy_app.yml").read_text())["resources"][
-        "jobs"
-    ]["evaluate_deploy_app"]
+    job = yaml.safe_load((ROOT / "resources/evaluate_deploy_app.yml").read_text())["resources"]["jobs"][
+        "evaluate_deploy_app"
+    ]
     assert len(job["tasks"]) == 1
-    assert (
-        job["tasks"][0]["notebook_task"]["notebook_path"]
-        == "deployment_notebooks/evaluate_deploy_app.py"
-    )
+    assert job["tasks"][0]["notebook_task"]["notebook_path"] == "deployment_notebooks/evaluate_deploy_app.py"

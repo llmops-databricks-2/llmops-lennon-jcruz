@@ -38,9 +38,7 @@ max_tool_rounds = int(dbutils.widgets.get("max_tool_rounds"))
 
 cfg = load_config("../../project_config.yml", env=env)
 app_name = f"agent-mra-lennon-jcruz-{env}"
-model_doc_path = (
-    f"/Volumes/{cfg.catalog}/{cfg.schema}/{cfg.model_doc_volume}/tests/model_deck.md"
-)
+model_doc_path = f"/Volumes/{cfg.catalog}/{cfg.schema}/{cfg.model_doc_volume}/tests/model_deck.md"
 
 # COMMAND ----------
 # Evaluate before starting the App (same gate as lecture5).
@@ -67,9 +65,7 @@ try:
         w.apps.start_and_wait(name=app_name)
     app = w.apps.get(name=app_name)
     if app.pending_deployment:
-        w.apps.wait_get_deployment_app_succeeded(
-            app_name=app_name, deployment_id=app.pending_deployment.deployment_id
-        )
+        w.apps.wait_get_deployment_app_succeeded(app_name=app_name, deployment_id=app.pending_deployment.deployment_id)
     w.apps.deploy_and_wait(
         app_name=app_name,
         app_deployment=AppDeployment(

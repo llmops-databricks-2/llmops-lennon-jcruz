@@ -14,7 +14,6 @@ jobs:
     if: ${{ inputs.target == 'acc' || inputs.target == 'prd' }}
     runs-on: ubuntu-latest
     # GitHub Environment name == bundle target (acc | prd).
-    # Configure Required reviewers on prd in Settings > Environments.
     environment: ${{ inputs.target }}
     permissions:
       contents: read

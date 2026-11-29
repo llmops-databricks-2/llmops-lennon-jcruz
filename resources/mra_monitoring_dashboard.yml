@@ -1,0 +1,9 @@
+# AI/BI dashboard over mra_agent_monitoring_live (and App HTTP metrics when present).
+resources:
+  dashboards:
+    mra-monitoring-dashboard:
+      display_name: "[${bundle.target}] MRA Agent Monitoring"
+      file_path: dashboards/mra_agent_monitoring_dashboard.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}

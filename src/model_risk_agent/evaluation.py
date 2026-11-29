@@ -16,7 +16,6 @@ import mlflow
 import yaml
 from mlflow.genai.scorers import Guidelines, RetrievalGroundedness
 
-from model_risk_agent.agent import assess
 from model_risk_agent.config import ProjectConfig, _resolve_path
 from model_risk_agent.prompts import ALLOWED_DECISIONS, parse_decision
 
@@ -193,6 +192,10 @@ def evaluate_agent(
         MLflow GenAI evaluation result object.
 
     """
+    # Lazy import: keep scorer imports usable in monitoring jobs without pulling
+    # Lakebase/psycopg (serverless can SIGABRT on non-binary libpq import).
+    from model_risk_agent.agent import assess
+
     eval_data = load_eval_cases(cases_path)
     active_scorers = scorers if scorers is not None else list(DEFAULT_SCORERS)
 

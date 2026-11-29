@@ -30,6 +30,9 @@ variables:
   model_doc_volume:
     description: UC volume for per-run model documentation
     default: mra_model_docs
+  git_sha:
+    description: Commit SHA passed by CD (`deploy-environment.yml`); local default for laptop deploys
+    default: local
 
 include:
   - resources/*.yml

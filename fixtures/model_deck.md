@@ -1,6 +1,6 @@
 # Model deck — Give Me Some Credit retail PD
 
-Documentation for **model risk / validation** review. Primary evidence for the Maven Model Risk Analyst agent.  
+Documentation for **model risk / validation** review. Primary evidence for the Maven Model Risk Analyst agent.
 All metrics and IDs below were pulled from the successful Databricks train job on **2026-10-21** (UTC), not invented.
 
 ---
@@ -219,6 +219,6 @@ SELECT * FROM llmops_dev.lennon_jcruz.credit_pd_metrics;
 -- Model: llmops_dev.lennon_jcruz.credit_pd_model (version 1 from successful run)
 ```
 
-Config: `project_config.yml`  
-Notebook: `notebooks/01_ingest_and_train.py`  
+Config: `project_config.yml`
+Notebook: `notebooks/01_ingest_and_train.py`
 Library mirror: `src/credit_model_maven_llmops_demo/`

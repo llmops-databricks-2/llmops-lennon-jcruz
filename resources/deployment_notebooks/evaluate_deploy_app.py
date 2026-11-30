@@ -13,6 +13,8 @@
 # COMMAND ----------
 
 import os
+from io import BytesIO
+from pathlib import Path
 
 import mlflow
 import requests
@@ -30,15 +32,34 @@ dbutils.widgets.text("env", "dev")
 dbutils.widgets.text("source_code_path", "")
 dbutils.widgets.text("cases_path", "../../eval/cases.yaml")
 dbutils.widgets.text("max_tool_rounds", "3")
+dbutils.widgets.text("model_deck_fixture", "../../fixtures/model_deck.md")
 
 env = dbutils.widgets.get("env")
 source_code_path = dbutils.widgets.get("source_code_path")
 cases_path = dbutils.widgets.get("cases_path")
 max_tool_rounds = int(dbutils.widgets.get("max_tool_rounds"))
+model_deck_fixture = dbutils.widgets.get("model_deck_fixture")
 
 cfg = load_config("../../project_config.yml", env=env)
 app_name = f"agent-mra-lennon-jcruz-{env}"
 model_doc_path = f"/Volumes/{cfg.catalog}/{cfg.schema}/{cfg.model_doc_volume}/tests/model_deck.md"
+
+
+def _ensure_model_deck(workspace: WorkspaceClient, dest_path: str, fixture_path: str) -> None:
+    """Upload the smoke model deck to the UC volume when missing."""
+    try:
+        workspace.files.download(dest_path)
+        logger.info("model deck already on volume: {}", dest_path)
+        return
+    except Exception:  # noqa: BLE001 - missing object / path → seed from fixture
+        logger.info("model deck missing; seeding from {}", fixture_path)
+
+    source = Path(fixture_path)
+    if not source.is_file():
+        raise FileNotFoundError(f"model deck fixture not found: {source.resolve()}")
+    workspace.files.upload(dest_path, BytesIO(source.read_bytes()), overwrite=True)
+    logger.info("seeded model deck to {}", dest_path)
+
 
 # COMMAND ----------
 # Evaluate before starting the App (same gate as lecture5).
@@ -94,6 +115,7 @@ try:
     oauth_token = token_response.json()["access_token"]
     logger.info("App OAuth token valid for {} seconds", token_response.json().get("expires_in"))
 
+    _ensure_model_deck(w, model_doc_path, model_deck_fixture)
     md = w.files.download(model_doc_path).contents.read().decode()
     client = OpenAI(api_key=oauth_token, base_url=app.url).with_options(timeout=900)
     response = client.responses.with_raw_response.create(

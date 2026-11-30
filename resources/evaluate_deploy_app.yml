@@ -22,3 +22,4 @@ resources:
             base_parameters:
               env: ${bundle.target}
               source_code_path: ${workspace.file_path}
+              model_deck_fixture: ../../fixtures/model_deck.md

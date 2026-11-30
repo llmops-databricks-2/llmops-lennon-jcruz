@@ -1,0 +1,24 @@
+# CD smoke gate: grant App secrets, start/deploy the App, invoke once, stop.
+# Resource key must stay `evaluate_deploy_app` — deploy-environment.yml runs it by name.
+resources:
+  jobs:
+    evaluate_deploy_app:
+      name: evaluate_deploy_app-lennon-jcruz-${bundle.target}
+      budget_policy_id: ${var.usage_policy_id}
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+              - "mcp>=1.13,<2"
+              - "psycopg[binary]==3.3.2"
+      tasks:
+        - task_key: evaluate_deploy_app
+          environment_key: default
+          notebook_task:
+            notebook_path: deployment_notebooks/evaluate_deploy_app.py
+            base_parameters:
+              env: ${bundle.target}
+              source_code_path: ${workspace.file_path}

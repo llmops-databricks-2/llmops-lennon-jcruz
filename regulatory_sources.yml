@@ -155,3 +155,20 @@ sources:
     status: current
     topics: [credit_risk, lending, portfolio_risk, model_risk]
     issued: "2026-07"
+
+  # --- Super Intelligence / AI (OCC examiner framework) ---
+  - doc_id: occ-bulletin-2026-54
+    title: "OCC Bulletin 2026-54 — Super Intelligence: Supervisory Framework"
+    url: "https://www.occ.gov/news-issuances/news-releases/2026/nr-occ-2026-97a.pdf"
+    description: >
+      OCC examiner resource (2026-11-04) for evaluating banks' use of Super Intelligence
+      (SI)—the OCC term covering AI and advancing agentic capabilities. Supplements
+      existing MRM, governance, technology, compliance, and operational-risk practices;
+      does not create new enforceable bank expectations. Emphasizes control intensity by
+      consequence, autonomy, and human oversight rather than treating SI as a separate
+      risk category. Most applicable to generative and agentic SI (non-generative models
+      remain under OCC Bulletin 2026-13 / interagency MRM).
+    agency: OCC
+    status: current
+    topics: [ai, super_intelligence, model_risk, governance, operational_risk, agentic]
+    issued: "2026-11-04"

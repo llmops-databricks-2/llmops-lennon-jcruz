@@ -9,6 +9,10 @@ resources:
     mra-data-pipeline:
       name: job-mra-data-pipeline-lennon-jcruz-${bundle.target}
       budget_policy_id: "af9e2850-ed3a-3d2d-9cd0-fe618692bb3f"
+      schedule:
+        quartz_cron_expression: "0 0 18 ? * TUE"
+        timezone_id: America/Los_Angeles
+        pause_status: UNPAUSED
       environments:
         - environment_key: default
           spec:

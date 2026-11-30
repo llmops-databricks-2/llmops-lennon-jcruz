@@ -21,10 +21,17 @@ dependencies = [
     "nest-asyncio==1.6.0",
     "arxiv==2.3.1",
     "databricks-agents~=1.11.0",
+    "fastapi~=0.136.3",
+    "uvicorn~=0.48.0",
     "psycopg==3.3.2",
     "psycopg-pool==3.3.0",
-    "psycopg[binary]==3.3.2"
+    "psycopg[binary]==3.3.2",
+    "opentelemetry-exporter-otlp-proto-grpc~=1.42.1",
 ]
+
+[project.scripts]
+# App command in resources/mra_agent_app.yml: ["uv", "run", "start-server"]
+start-server = "agent_server.start_server:main"
 
 [project.optional-dependencies]
 dev = ["pre-commit>=4.1.0, <5"]
@@ -38,7 +45,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where =["src"]
-include = ["model_risk_agent*"]
+include = ["model_risk_agent*", "agent_server*"]
 
 [tool.setuptools.dynamic]
 version = { file = "version.txt" }
@@ -71,6 +78,11 @@ lint.ignore = [
     "E501", # line-too-long
     "C901", # too complex
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# AgentServer must call setup_auth before importing MLflow / registering handlers.
+"src/agent_server/agent.py" = ["E402"]
+"src/agent_server/start_server.py" = ["E402"]
 
 [tool.ruff.format]
 indent-style = "space"
@@ -111,7 +123,7 @@ constraint-dependencies = [
     "boto3~=1.40.46",
     "botocore~=1.40.46",
     "cachetools~=5.5.1",
-    "certifi~=2025.11.12",
+    "certifi>=2026.10.19",
     "cffi~=2.0.0",
     "charset-normalizer~=3.4.4",
     "click~=8.2.1",

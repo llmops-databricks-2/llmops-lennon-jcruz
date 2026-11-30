@@ -1,0 +1,25 @@
+# Job wrapper for notebooks/6.1_monitoring_traces_and_tables.py —
+# tiered scoring of existing App traces (no App invoke).
+resources:
+  jobs:
+    mra-monitoring-eval:
+      name: job-mra-monitoring-eval-lennon-jcruz-${bundle.target}
+      budget_policy_id: ${var.usage_policy_id}
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+              - "mcp>=1.13,<2"
+              - "psycopg[binary]==3.3.2"
+      tasks:
+        - task_key: evaluate_traces
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/6.1_monitoring_traces_and_tables.py
+            base_parameters:
+              env: ${bundle.target}
+              # Higher than lecture default so a small monitoring batch still gets LLM judges.
+              llm_sample_rate: "0.5"

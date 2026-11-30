@@ -111,6 +111,4 @@ logger.info(
     latest.decision,
 )
 
-dbutils.notebook.exit(
-    f"ok run_id={result.run_id} decision={result.decision} report_path={result.report_path}"
-)
+dbutils.notebook.exit(f"ok run_id={result.run_id} decision={result.decision} report_path={result.report_path}")

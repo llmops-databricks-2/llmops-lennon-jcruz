@@ -14,6 +14,8 @@ from mlflow.entities import SpanType
 from openai import OpenAI
 from openai.types.chat import ChatCompletion
 
+from model_risk_agent.assessment_index import AssessmentIndex
+from model_risk_agent.assessment_store import AssessmentStore
 from model_risk_agent.auth import get_gateway_token
 from model_risk_agent.config import ProjectConfig
 from model_risk_agent.mcp import ToolInfo
@@ -37,6 +39,7 @@ class AssessmentResult:
     markdown_path: str
     report: str
     decision: str | None
+    report_path: str | None = None
 
 
 class ModelRiskAgent:
@@ -259,7 +262,7 @@ def assess(
     max_iterations: int = 6,
     session_id: str | None = None,
 ) -> AssessmentResult:
-    """Persist (or reuse) model docs, run the agent, and optionally save memory.
+    """Persist (or reuse) model docs, run the agent, and save the assessment.
 
     Args:
         config: Project configuration for the active environment.
@@ -273,7 +276,7 @@ def assess(
         session_id: When set, load/save Lakebase session messages.
 
     Returns:
-        Assessment report, parsed decision, and volume path metadata.
+        Assessment report, parsed decision, deck path, and report volume path.
 
     """
     mlflow.set_experiment(config.experiment_path)
@@ -368,13 +371,49 @@ def assess(
     decision = parse_decision(report)
     logger.info("assessment decision={} report_chars={}", decision, len(report or ""))
 
+    git_sha = os.getenv("GIT_SHA", "local")
+    deployment_name = os.getenv(
+        "DATABRICKS_APP_NAME",
+        os.getenv("MODEL_SERVING_ENDPOINT_NAME", "local"),
+    )
+
+    assessment_store = AssessmentStore(config)
+    saved_report = assessment_store.persist(
+        persisted.run_id,
+        report,
+        model_name=persisted.model_name,
+        decision=decision,
+        deck_path=persisted.markdown_path,
+    )
+    logger.info(
+        "persisted assessment report run_id={} path={}",
+        saved_report.run_id,
+        saved_report.markdown_path,
+    )
+
+    assessment_index = AssessmentIndex(config.lakebase_project_id, workspace=w)
+    assessment_index.ensure_schema()
+    assessment_index.save(
+        run_id=persisted.run_id,
+        model_name=persisted.model_name,
+        decision=decision,
+        report_path=saved_report.markdown_path,
+        deck_path=persisted.markdown_path,
+        session_id=session_id,
+        git_sha=git_sha,
+        deployment_name=deployment_name,
+    )
+
     mlflow.update_current_trace(
         tags={
             "run_id": persisted.run_id,
             "model_name": persisted.model_name,
             "decision": decision or "unknown",
         },
-        metadata={"model_doc_volume_path": persisted.markdown_path},
+        metadata={
+            "model_doc_volume_path": persisted.markdown_path,
+            "assessment_report_path": saved_report.markdown_path,
+        },
     )
 
     if memory and session_id:
@@ -394,4 +433,5 @@ def assess(
         markdown_path=persisted.markdown_path,
         report=report,
         decision=decision,
+        report_path=saved_report.markdown_path,
     )

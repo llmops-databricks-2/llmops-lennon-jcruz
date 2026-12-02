@@ -23,6 +23,7 @@ resources:
         - service_principal_name: ${var.agent_service_principal_id}
           level: CAN_USE
       resources:
+        # Volume itself is created by resources/mra_volumes.yml (same catalog/schema/name).
         - name: model_docs_volume
           uc_securable:
             securable_type: VOLUME

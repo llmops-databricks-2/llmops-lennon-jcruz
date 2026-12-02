@@ -57,6 +57,7 @@ def test_release_orders_deployment_and_stops_app(
         "source_code_path": "/Workspace/test/files",
         "cases_path": "../../eval/cases.yaml",
         "max_tool_rounds": "3",
+        "model_deck_fixture": "../../fixtures/model_deck.md",
     }.__getitem__
 
     # Avoid importing databricks.sdk.runtime (it tries live workspace auth).

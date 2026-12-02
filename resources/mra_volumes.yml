@@ -1,0 +1,16 @@
+# UC volumes required by the App and data pipeline.
+# Schemas are provisioned at onboarding; volumes are not — deploy creates them per target.
+resources:
+  volumes:
+    mra_model_docs:
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      name: ${var.model_doc_volume}
+      volume_type: MANAGED
+      comment: Model decks, assessment reports, and CD smoke fixtures for the MRA App
+    mra_source_documents:
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      name: ${var.source_volume}
+      volume_type: MANAGED
+      comment: Regulatory and academic source PDFs for the MRA retrieval corpus
